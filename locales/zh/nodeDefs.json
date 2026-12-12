@@ -1,0 +1,183 @@
+{
+  "LanxiH3Studio": {
+    "display_name": "MiniMaxH3长视频操作台（lanxi)",
+    "inputs": {
+      "clip_name": {
+        "name": "CLIP模型"
+      },
+      "video_vae_name": {
+        "name": "视频 VAE"
+      },
+      "audio_vae_name": {
+        "name": "音频 VAE"
+      },
+      "aspect": {
+        "name": "宽高比例",
+        "options": {
+          "adaptive": "自适应",
+          "16:9": "16:9",
+          "9:16": "9:16",
+          "3:2": "3:2",
+          "2:3": "2:3",
+          "4:3": "4:3",
+          "3:4": "3:4",
+          "1:1": "1:1",
+          "21:9": "21:9"
+        }
+      },
+      "megapixels": {
+        "name": "百万像素"
+      },
+      "prompt_override": {
+        "name": "提示词"
+      },
+      "refmods_json": {
+        "name": "RefMod 列表"
+      },
+      "segments_json": {
+        "name": "分段配置"
+      },
+      "ref_image_size": {
+        "name": "Reference image size"
+      },
+      "audio_mode": {
+        "name": "音频参考模式",
+        "options": {
+          "lock_source": "原声输出",
+          "reference_only": "音色参考",
+          "native": "自由生成"
+        }
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "segments"
+      }
+    }
+  },
+  "LanxiH3LongVideo": {
+    "display_name": "MiniMax-H3 长视频分段采样（lanxi）",
+    "inputs": {
+      "model": {
+        "name": "模型"
+      },
+      "segments": {
+        "name": "分段计划"
+      },
+      "steps": {
+        "name": "步数"
+      },
+      "shift_video": {
+        "name": "视频偏移"
+      },
+      "shift_audio": {
+        "name": "音频偏移"
+      },
+      "sampler_name": {
+        "name": "采样器"
+      },
+      "scheduler": {
+        "name": "调度器"
+      },
+      "seed": {
+        "name": "种子"
+      },
+      "cfg": {
+        "name": "CFG"
+      },
+      "release_clip": {
+        "name": "分段间释放文本编码器"
+      },
+      "free_between_segments": {
+        "name": "分段间释放缓存"
+      },
+      "context_noise": {
+        "name": "上下文噪声",
+        "tooltip": "潜空间续接：加到携带上下文帧上的噪声。0=完全保留上一段尾帧；0.1-0.3=让采样器轻微清理携带画面、避免纹理累积，不破坏动作连续性。音频上下文始终锁定为 0，保证语音连续。仅潜空间续接开启时生效。"
+      },
+      "drift_anchor": {
+        "name": "闭环漂移校正",
+        "tooltip": "解决越跑越脏/越跑越暗：第1段记录潜空间逐通道均值与方差作为锚点，之后每段只把新生成部分向锚点做仿射校正，携带帧原样保留，接缝不受影响。0=关闭；0.25~0.5 推荐；1=完全匹配锚点分布。锚点会写入潜空间缓存，分段跑也能持续闭环。"
+      },
+      "drift_lock": {
+        "name": "锚点锁定第一段",
+        "tooltip": "开=始终锁定第1段的分布（推荐，防止单调漂移）；关=用指数平滑缓慢跟随新段，适合场景光照本身会逐渐变化的内容。"
+      },
+      "selflift": {
+        "name": "SelfLift 一体采样"
+      },
+      "selflift_scale": {
+        "name": "SelfLift 放大"
+      },
+      "selflift_transition_step": {
+        "name": "SelfLift 过渡步数",
+        "tooltip": "前几步在低分辨率铺底，这一步切到高清精修。设 4 配 8 步（低4+高4）；步数少时相应减小。"
+      },
+      "selflift_lowres_scale": {
+        "name": "二采低清倍率",
+        "tooltip": "二采低清阶段相对目标的分辨率倍率。0.65≈1.5倍放大，比 0.5 更不容易发白/偏色；越低越省显存但细节损失越大。仅 SelfLift 开启时生效。"
+      },
+      "latent_cache": {
+        "name": "潜空间缓存"
+      },
+      "reload_tail": {
+        "name": "载入缓存尾部"
+      },
+      "reset_tail_cache": {
+        "name": "清空缓存"
+      },
+      "upscaler_model": {
+        "name": "放大模型"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像"
+      },
+      "1": {
+        "name": "音频"
+      },
+      "2": {
+        "name": "尾帧"
+      },
+      "3": {
+        "name": "报告"
+      },
+      "4": {
+        "name": "分段信息"
+      }
+    }
+  },
+  "LanxiH3StudioUnpack": {
+    "display_name": "MiniMax H3 操作台输出拆分（lanxi）",
+    "inputs": {
+      "segments": {
+        "name": "分段计划"
+      }
+    },
+    "outputs": {
+      "0": { "name": "视频VAE" },
+      "1": { "name": "音频VAE" },
+      "2": { "name": "CLIP" },
+      "3": { "name": "正向条件" },
+      "4": { "name": "负向条件" },
+      "5": { "name": "宽度" },
+      "6": { "name": "高度" }
+    }
+  },
+  "LanxiH3LatentCache": {
+    "name": "MiniMax H3 潜空间缓存",
+    "inputs": {
+      "enable": {
+        "name": "开启缓存"
+      },
+      "cache_path": {
+        "name": "缓存文件位置"
+      },
+      "cache_version": {
+        "name": "缓存版本",
+        "tooltip": "读取哪一代缓存：0 = 最新一次生成的缓存（默认，自动续接）；-1 = 上一份，-2 = 上上份。本次结果不满意时改成 -1 即可从上一份续接；新结果保存为新快照，不覆盖历史。潜空间续接下，缓存保存上一段的潜空间尾帧与色彩基准，因此可以每次只跑一段、逐段链式生成任意长度，内存不随段数增长。"
+      }
+    }
+  }
+}

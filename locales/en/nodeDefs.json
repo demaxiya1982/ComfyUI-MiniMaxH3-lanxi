@@ -1,0 +1,183 @@
+{
+  "LanxiH3Studio": {
+    "display_name": "MiniMaxH3长视频操作台（lanxi)",
+    "inputs": {
+      "clip_name": {
+        "name": "CLIP model"
+      },
+      "video_vae_name": {
+        "name": "video VAE"
+      },
+      "audio_vae_name": {
+        "name": "audio VAE"
+      },
+      "aspect": {
+        "name": "aspect ratio",
+        "options": {
+          "adaptive": "adaptive",
+          "16:9": "16:9",
+          "9:16": "9:16",
+          "3:2": "3:2",
+          "2:3": "2:3",
+          "4:3": "4:3",
+          "3:4": "3:4",
+          "1:1": "1:1",
+          "21:9": "21:9"
+        }
+      },
+      "megapixels": {
+        "name": "megapixels"
+      },
+      "prompt_override": {
+        "name": "prompt"
+      },
+      "refmods_json": {
+        "name": "RefMod rows"
+      },
+      "segments_json": {
+        "name": "segment table"
+      },
+      "ref_image_size": {
+        "name": "Reference image size"
+      },
+      "audio_mode": {
+        "name": "Audio reference",
+        "options": {
+          "lock_source": "Original audio output",
+          "reference_only": "Timbre reference",
+          "native": "Free generation"
+        }
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "segments"
+      }
+    }
+  },
+  "LanxiH3LongVideo": {
+    "display_name": "MiniMax-H3 长视频分段采样（lanxi）",
+    "inputs": {
+      "model": {
+        "name": "model"
+      },
+      "segments": {
+        "name": "segments"
+      },
+      "steps": {
+        "name": "steps"
+      },
+      "shift_video": {
+        "name": "video shift"
+      },
+      "shift_audio": {
+        "name": "audio shift"
+      },
+      "sampler_name": {
+        "name": "sampler"
+      },
+      "scheduler": {
+        "name": "scheduler"
+      },
+      "seed": {
+        "name": "seed"
+      },
+      "cfg": {
+        "name": "cfg"
+      },
+      "release_clip": {
+        "name": "release CLIP between segments"
+      },
+      "free_between_segments": {
+        "name": "free cache between segments"
+      },
+      "context_noise": {
+        "name": "Context noise / 上下文噪声",
+        "tooltip": "Latent continuation: noise applied to the carried context frames. 0 keeps the previous tail exactly; 0.1-0.3 lets the sampler clean the carried face without breaking motion. Audio context is always held at 0 for speech continuity. Only active when latent continuation is on."
+      },
+      "drift_anchor": {
+        "name": "Drift anchor / 闭环漂移校正",
+        "tooltip": "Closed-loop fix for progressive dirtying/darkening: segment 1 records per-channel latent mean/std as an anchor; later segments affine-match only their NEW tokens back to it, leaving carried tokens byte-identical so the seam is unaffected. 0=off; 0.25-0.5 recommended; 1=fully match anchor distribution. The anchor is stored in the latent cache so one-segment-per-run chains stay in the loop."
+      },
+      "drift_lock": {
+        "name": "Lock anchor to first segment",
+        "tooltip": "On=always lock to segment 1's distribution (recommended, prevents monotonic drift). Off=EMA slow-follow to newer segments, for content whose lighting genuinely changes over time."
+      },
+      "selflift": {
+        "name": "SelfLift progressive"
+      },
+      "selflift_scale": {
+        "name": "SelfLift scale"
+      },
+      "selflift_transition_step": {
+        "name": "SelfLift transition step",
+        "tooltip": "前几步在低分辨率铺底，这一步切到高清精修。设 4 配 8 步（低4+高4）；步数少时相应减小。"
+      },
+      "selflift_lowres_scale": {
+        "name": "二采低清倍率 / Low-res scale",
+        "tooltip": "二采低清阶段相对目标的分辨率倍率。0.65≈1.5倍放大，比 0.5 更不容易发白/偏色；越低越省显存但细节损失越大。仅 SelfLift 开启时生效。"
+      },
+      "latent_cache": {
+        "name": "Latent cache"
+      },
+      "reload_tail": {
+        "name": "Reload cached tail"
+      },
+      "reset_tail_cache": {
+        "name": "Reset cache"
+      },
+      "upscaler_model": {
+        "name": "Upscaler model"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "frames"
+      },
+      "1": {
+        "name": "audio"
+      },
+      "2": {
+        "name": "last_frame"
+      },
+      "3": {
+        "name": "report"
+      },
+      "4": {
+        "name": "segment_info"
+      }
+    }
+  },
+  "LanxiH3StudioUnpack": {
+    "display_name": "MiniMax H3 Studio Unpack (lanxi)",
+    "inputs": {
+      "segments": {
+        "name": "segments"
+      }
+    },
+    "outputs": {
+      "0": { "name": "video_vae" },
+      "1": { "name": "audio_vae" },
+      "2": { "name": "clip" },
+      "3": { "name": "positive" },
+      "4": { "name": "negative" },
+      "5": { "name": "width" },
+      "6": { "name": "height" }
+    }
+  },
+  "LanxiH3LatentCache": {
+    "name": "MiniMax H3 Latent Cache",
+    "inputs": {
+      "enable": {
+        "name": "Enable cache"
+      },
+      "cache_path": {
+        "name": "Cache file path"
+      },
+      "cache_version": {
+        "name": "缓存版本 / Cache version",
+        "tooltip": "Which snapshot to resume from: 0 = latest (default, auto-continue); -1 = previous; -2 = two back. Set to -1 to redo from an earlier point; each run saves a NEW snapshot without overwriting history. In reference mode the snapshot also stores the reference tail / pose anchor / color baseline, so you can generate ONE SEGMENT PER RUN and chain unlimited segments with constant memory."
+      }
+    }
+  }
+}
